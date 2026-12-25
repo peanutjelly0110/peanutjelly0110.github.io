@@ -1,208 +1,65 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Autonomous Mechatronics Robot | Jay Lee</title>
-
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      margin: 60px auto;
-      max-width: 900px;
-      line-height: 1.7;
-      color: #222;
-    }
-
-    h1 { font-size: 2.2rem; margin-bottom: 0; }
-    .subtitle { color: #666; margin-top: 6px; margin-bottom: 22px; }
-    h2 { border-bottom: 1px solid #ddd; padding-bottom: 6px; margin-top: 42px; }
-
-    .tagrow span {
-      display: inline-block;
-      border: 1px solid #e5e5e5;
-      border-radius: 999px;
-      padding: 6px 10px;
-      margin: 6px 8px 0 0;
-      font-size: 0.95rem;
-      background: #fafafa;
-    }
-
-    .card {
-      border: 1px solid #e5e5e5;
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-top: 16px;
-    }
-
-    a { color: #0056b3; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    .back { margin-bottom: 18px; display: inline-block; }
-
-    pre {
-      background: #fafafa;
-      border: 1px solid #eee;
-      border-radius: 8px;
-      padding: 12px 14px;
-      overflow-x: auto;
-    }
-
-    .muted { color: #666; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autonomous ball-sorting robot | Jay Lee</title>
+  <meta name="description" content="Our robot followed maze walls, picked up golf balls and sorted them by color. A TI C2000 ran the motor loops while a Raspberry Pi handled vision.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Autonomous ball-sorting robot | Jay Lee">
+  <meta property="og:description" content="Our robot followed maze walls, picked up golf balls and sorted them by color. A TI C2000 ran the motor loops while a Raspberry Pi handled vision.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap head-inner">
+    <a class="brand" href="../index.html#top" aria-label="Yu-Chieh Lee, home"><img src="../assets/mark.svg" alt="" width="39" height="34"><span>Yu-Chieh Lee</span></a>
+    <nav aria-label="Main">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <a class="contact button" href="mailto:jaylee88095598@gmail.com"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M3 6l9 7 9-7"/></svg><span>Get in touch</span></a>
+  </div>
+</header>
+<main id="main">
+  <article class="case">
+    <div class="case-banner">
+      <div class="wrap case-heading">
+        <div><a class="return" href="../index.html#projects"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All projects</a>
+          <div class="eyebrow">Embedded control</div>
+          <h1>Autonomous ball-sorting robot</h1>
+          <p>Our robot followed maze walls, picked up golf balls and sorted them by color. A TI C2000 ran the motor loops while a Raspberry Pi handled vision.</p>
+          <div class="case-context">University of Illinois Urbana-Champaign<br>Embedded C · TI C2000 · Raspberry Pi</div>
 
-<body>
+        </div>
+        <figure class="case-visual"><img src="../assets/figures/maze.svg" width="600" height="344" alt=""><figcaption>Illustration of the robot’s navigation and sorting task.</figcaption></figure>
+      </div>
+    </div>
+    <div class="wrap prose">
+      <section><h2>The challenge</h2>
+        <p>Our UIUC mechatronics team built a mobile robot that followed the right wall of a maze. When it found a golf ball, it had to leave the wall, collect the ball, sort it by color and resume navigation.</p>
+      </section>
+      <section><h2>Separating motor control from vision</h2>
+        <p>We ran interrupt-driven speed and steering loops on a TI LAUNCHXL-F28379D microcontroller. Wheel encoders supplied speed feedback, a distance sensor measured the gap to the wall and PWM signals drove the motors.</p><p>The Raspberry Pi handled camera calibration and classified balls as pink or purple. Separating these tasks let the motor controller keep its timing while the camera processed a frame.</p>
+      </section>
+      <section><h2>Coordinating the pickup</h2>
+        <p>We tested the wall-following, approach, pickup and storage states separately before combining them. The classification determined which compartment received the ball. Once the robot finished a pickup, it returned to the wall and continued toward the final sorting location.</p>
+      </section>
+      <aside class="finding"><h2>Tuning on hardware</h2><p>The steering gains had to turn the robot quickly enough for a tight corner without inducing oscillation or wheel slip. We used motion capture to observe the path while the onboard sensors closed the control loops.</p></aside>
 
-<a class="back" href="../index.html">← Back to Home</a>
-
-<h1>Autonomous Wall-Following & Ball-Sorting Robot</h1>
-
-<div class="subtitle">
-Embedded C (C2000) • Raspberry Pi • PID Control • Camera Calibration • Autonomous Behavior
-</div>
-
-<div class="tagrow">
-  <span>Mechatronics</span>
-  <span>Embedded Systems</span>
-  <span>PID Control</span>
-  <span>Sensor Integration</span>
-  <span>State Machines</span>
-</div>
-
-<h2>Project Overview</h2>
-
-<p>
-As part of SE423 – Introduction to Mechatronics at UIUC, our team built an autonomous mobile robot 
-capable of navigating a maze while hugging the right wall. The robot detected colored golf balls 
-(pink and purple), collected them, stored them in separate compartments, and executed a final 
-sorting and stop routine at a designated location.
-</p>
-
-<p>
-The system used a dual-board architecture:
-</p>
-
-<ul>
-  <li><strong>TI LaunchXL-F28379D (C2000 MCU)</strong> for real-time motor control and feedback loops</li>
-  <li><strong>Raspberry Pi</strong> for camera interfacing, color calibration, and classification</li>
-</ul>
-
----
-
-<h2>System Architecture</h2>
-
-<div class="card">
-<strong>Real-Time Control (C2000 – Embedded C)</strong>
-<ul>
-  <li>PWM motor control using hardware timers</li>
-  <li>Encoder-based velocity feedback</li>
-  <li>PID-based speed and steering control</li>
-  <li>Interrupt-driven control loops</li>
-</ul>
-<p class="muted">
-The C2000 handled all time-critical tasks to ensure deterministic motor behavior.
-</p>
-</div>
-
-<div class="card">
-<strong>Perception & Camera Processing (Raspberry Pi)</strong>
-<ul>
-  <li>Camera calibration for color recognition</li>
-  <li>Color classification (pink vs. purple golf balls)</li>
-  <li>Triggered pickup behavior based on classification</li>
-</ul>
-<p class="muted">
-The Raspberry Pi was used because camera processing and calibration are better suited
-for a Linux-based system than a real-time MCU.
-</p>
-</div>
-
----
-
-<h2>Control Strategy</h2>
-
-<div class="card">
-<strong>Right-Wall Following</strong>
-<ul>
-  <li>Maintained desired wall distance using distance sensor feedback</li>
-  <li>Steering corrections applied through PID control</li>
-  <li>Speed regulation via encoder-based feedback</li>
-</ul>
-</div>
-
-<p>
-A key engineering challenge was tuning PID gains to balance responsiveness 
-(tight corners) with stability (avoiding oscillations or wheel slip).
-</p>
-
----
-
-<h2>Autonomous Behavior (State Machine)</h2>
-
-<p>
-The robot behavior was implemented as a finite-state machine:
-</p>
-
-<pre>
-Wall-Follow → Detect Ball → Approach & Pickup → Store (Left/Right)
-        ↘___________________________________________↗
-                   Final Sorting → Stop
-</pre>
-
-<p>
-Each state was tested independently before integrating the full autonomous sequence.
-</p>
-
----
-
-<h2>Localization & Monitoring</h2>
-
-<div class="card">
-<strong>Motion Capture Tracking</strong>
-<p>
-Reflective marker balls mounted on the robot allowed the lab motion-capture system
-to track its position in the global coordinate frame. This was used for monitoring
-and evaluation, not for low-level control.
-</p>
-</div>
-
-<p>
-Course material also introduced Kalman filtering to combine dead-reckoning
-and motion-capture data for improved pose estimation in robotics systems.
-</p>
-
----
-
-<h2>What I Learned</h2>
-
-<ul>
-  <li>How to partition a robotics system between real-time control and high-level processing</li>
-  <li>Practical PID tuning under real-world mechanical constraints</li>
-  <li>How sensor noise and timing affect closed-loop performance</li>
-  <li>How to debug embedded C systems using interrupts and hardware registers</li>
-  <li>How to integrate perception, control, and behavior into a complete autonomous robot</li>
-</ul>
-
----
-
-<h2>Key Takeaway</h2>
-
-<p>
-This project strengthened my ability to design, implement, and debug
-full-stack robotic systems — from low-level embedded motor control to
-high-level perception and autonomous decision logic.
-</p>
-
----
-
-<h2>Links</h2>
-
-<ul>
-  <li><a href="../index.html">Portfolio Home</a></li>
-  <li><a href="mailto:jaylee88095598@gmail.com">Email</a></li>
-  <li><a href="https://www.linkedin.com/in/yu-chieh-lee0110/">LinkedIn</a></li>
-</ul>
-
+      <div class="related"><a href="../index.html#projects">All projects</a><a href="mobile-localization.html">Mobile robot localization</a></div>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="wrap footer-inner">
+    <div><h2>Get in touch</h2><a class="address" href="mailto:jaylee88095598@gmail.com">jaylee88095598@gmail.com</a></div>
+    <div class="social"><a href="https://github.com/peanutjelly0110"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .85a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.17c-3.18.7-3.84-1.35-3.84-1.35-.52-1.31-1.27-1.66-1.27-1.66-1.04-.72.08-.71.08-.71 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.52-2.54-.29-5.21-1.27-5.21-5.64 0-1.24.44-2.26 1.17-3.06-.12-.28-.51-1.44.11-3.02 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.24 2.74.12 3.02.73.8 1.17 1.82 1.17 3.06 0 4.38-2.68 5.34-5.23 5.63.42.35.78 1.05.78 2.12v3.16c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .85Z"/></svg>GitHub</a><a href="https://www.linkedin.com/in/yu-chieh-lee0110/"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M4.6 2A2.6 2.6 0 0 0 2 4.6v14.8A2.6 2.6 0 0 0 4.6 22h14.8a2.6 2.6 0 0 0 2.6-2.6V4.6A2.6 2.6 0 0 0 19.4 2ZM6.8 5.1a1.72 1.72 0 1 1-.01 3.44 1.72 1.72 0 0 1 .01-3.44ZM5.3 10h3v9h-3zm4.9 0h2.9v1.24h.04a3.15 3.15 0 0 1 2.87-1.5c3.01 0 3.59 1.89 3.59 4.49V19h-3v-4.24c0-1.01-.01-2.42-1.51-2.42s-1.82 1.11-1.82 2.35V19h-3.07z"/></svg>LinkedIn</a></div>
+  </div>
+  <div class="wrap credit"><span>© 2026 Yu-Chieh (Jay) Lee</span><a href="#top">Back to top</a></div>
+</footer>
 </body>
 </html>

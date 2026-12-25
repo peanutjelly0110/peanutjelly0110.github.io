@@ -1,1 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eye robot teleoperation | Jay Lee</title>
+  <meta name="description" content="I built a MATLAB simulation to test how closely the SHER 2.1 robot and I2RIS Eye Snake could follow a target path while keeping the instrument shaft aligned with the eye’s entry point.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Eye robot teleoperation | Jay Lee">
+  <meta property="og:description" content="I built a MATLAB simulation to test how closely the SHER 2.1 robot and I2RIS Eye Snake could follow a target path while keeping the instrument shaft aligned with the eye’s entry point.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap head-inner">
+    <a class="brand" href="../index.html#top" aria-label="Yu-Chieh Lee, home"><img src="../assets/mark.svg" alt="" width="39" height="34"><span>Yu-Chieh Lee</span></a>
+    <nav aria-label="Main">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <a class="contact button" href="mailto:jaylee88095598@gmail.com"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M3 6l9 7 9-7"/></svg><span>Get in touch</span></a>
+  </div>
+</header>
+<main id="main">
+  <article class="case eye-case">
+    <div class="case-banner">
+      <div class="wrap case-heading">
+        <div><a class="return" href="../index.html#projects"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All projects</a>
+          <div class="eyebrow">Surgical robotics</div>
+          <h1>Eye robot teleoperation</h1>
+          <p>I built a MATLAB simulation to test how closely the SHER 2.1 robot and I2RIS Eye Snake could follow a target path while keeping the instrument shaft aligned with the eye’s entry point.</p>
+          <div class="case-context">Johns Hopkins University · Computer Integrated Surgery II<br>Spring 2026 · MATLAB · Inverse kinematics</div>
+          <a class="button primary" href="../assets/cis_2_project_poster_final.pdf" download="cis_2_project_poster_final.pdf"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></svg>Download team poster (PDF)</a>
+        </div>
+        <figure class="case-visual"><img src="../assets/figures/eye-system.jpg" width="1495" height="1216" alt="SHER 2.1 and I2RIS beside the microscope and eye phantom on the team’s lab bench."><figcaption>Our team’s SHER 2.1 and I2RIS setup at Johns Hopkins. The plots below show simulation results.</figcaption></figure>
+      </div>
+    </div>
+    <div class="wrap prose">
+      <section>
+        <h2>Tracking the tip and the entry point</h2>
+        <p>Our team studied how to control the Steady-Hand Eye Robot (SHER 2.1) and the I2RIS Eye Snake for retinal microsurgery. The robot has to move the instrument tip along a path inside the eye while the shaft pivots at the incision. That pivot is the remote center of motion (RCM).</p>
+        <p>The tip could follow the path closely even if the shaft moved sideways at the incision. I checked both distances throughout the simulation.</p>
+      </section>
+      <section>
+        <h2>My contribution</h2>
+        <p>I built a five-degree-of-freedom model in MATLAB. Three variables described how far the shaft entered the eye and how it turned in yaw and pitch. Two more described how the Eye Snake bent at the tip.</p>
+        <p>At each point on the path, I used optimization-based inverse kinematics to reduce the distance between the tip and its target. I limited motion to the modeled workspace and tracked the distance from the shaft axis to the fixed entry point.</p>
+      </section>
+      <aside class="finding"><h2>What the simulation showed</h2>
+        <p>Tip error briefly rose as one bending angle changed rapidly. The shaft stayed aligned with the entry point even during that peak. Checking both errors made it possible to tell where the deviation occurred.</p>
+      </aside>
+      <figure class="plot">
+        <div id="figure-options" role="group" aria-label="Choose a simulation plot" hidden>
+          <button type="button" aria-pressed="true">All plots</button>
+          <button type="button" aria-pressed="false">Insertion</button>
+          <button type="button" aria-pressed="false">Shaft angles</button>
+          <button type="button" aria-pressed="false">Tip bends</button>
+          <button type="button" aria-pressed="false">Tracking error</button>
+          <button type="button" aria-pressed="false">Coordination</button>
+          <button type="button" aria-pressed="false">RCM distance</button>
+        </div>
+        <a data-open="Insertion, shaft and bending angles, tracking error and pivot distance for the simulated eye robot." href="../assets/figures/eye-simulation.png" aria-label="Open all six plots at full size"><span id="figure-crop"><img src="../assets/figures/eye-simulation.png" width="1409" height="825" alt="Simulation plots from the team poster showing insertion depth, shaft angles, tip bends, tracking error, angular motion and shaft distance from the pivot."></span></a>
+        <figcaption id="figure-note" aria-live="polite">Simulation results from the team poster.</figcaption>
+      </figure>
+      <section>
+        <h2>Team contributions</h2>
+        <p>Xuyang Wang worked on the teleoperation software connecting the Phantom Omni, SHER and I2RIS. Runyu Wan collected data and developed the compensation model for the Eye Snake. My contribution was the control simulation and its evaluation.</p>
+        <p>Implementing and testing my controller on the physical system remained a next step.</p>
+      </section>
 
+      <div class="related"><a href="../index.html#projects">All projects</a><a href="velocity-estimation.html">Encoder velocity estimation</a></div>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="wrap footer-inner">
+    <div><h2>Get in touch</h2><a class="address" href="mailto:jaylee88095598@gmail.com">jaylee88095598@gmail.com</a></div>
+    <div class="social"><a href="https://github.com/peanutjelly0110"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .85a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.17c-3.18.7-3.84-1.35-3.84-1.35-.52-1.31-1.27-1.66-1.27-1.66-1.04-.72.08-.71.08-.71 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.52-2.54-.29-5.21-1.27-5.21-5.64 0-1.24.44-2.26 1.17-3.06-.12-.28-.51-1.44.11-3.02 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.24 2.74.12 3.02.73.8 1.17 1.82 1.17 3.06 0 4.38-2.68 5.34-5.23 5.63.42.35.78 1.05.78 2.12v3.16c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .85Z"/></svg>GitHub</a><a href="https://www.linkedin.com/in/yu-chieh-lee0110/"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M4.6 2A2.6 2.6 0 0 0 2 4.6v14.8A2.6 2.6 0 0 0 4.6 22h14.8a2.6 2.6 0 0 0 2.6-2.6V4.6A2.6 2.6 0 0 0 19.4 2ZM6.8 5.1a1.72 1.72 0 1 1-.01 3.44 1.72 1.72 0 0 1 .01-3.44ZM5.3 10h3v9h-3zm4.9 0h2.9v1.24h.04a3.15 3.15 0 0 1 2.87-1.5c3.01 0 3.59 1.89 3.59 4.49V19h-3v-4.24c0-1.01-.01-2.42-1.51-2.42s-1.82 1.11-1.82 2.35V19h-3.07z"/></svg>LinkedIn</a></div>
+  </div>
+  <div class="wrap credit"><span>© 2026 Yu-Chieh (Jay) Lee</span><a href="#top">Back to top</a></div>
+</footer>
+<dialog class="zoomed" id="full-image" aria-label="Full-size plot"><button type="button">Close plot</button><img alt=""></dialog>
+<script src="../assets/inspect.js"></script>
+<script src="../assets/zoom.js"></script>
+</body>
+</html>

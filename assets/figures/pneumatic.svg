@@ -1,0 +1,13 @@
+<svg viewBox="0 0 600 344" xmlns="http://www.w3.org/2000/svg" width="600" height="344" role="img"><title>Overlapping membership functions for a fuzzy controller</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#e9f7f7"/><stop offset="1" stop-color="#c4e5e8"/></linearGradient>
+<pattern id="g" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" stroke="#83abe2" stroke-width="1" opacity=".45" fill="none"/></pattern>
+<linearGradient id="metal"><stop stop-color="#293e5a"/><stop offset=".3" stop-color="#98b2d5"/><stop offset=".52" stop-color="#fff"/><stop offset=".75" stop-color="#afc3da"/><stop offset="1" stop-color="#496482"/></linearGradient>
+</defs>
+<path fill="url(#bg)" d="M0 0H600V344H0Z"/>
+<path fill="url(#g)" d="M0 0H600V344H0Z"/>
+<path d="M0 258H600M0 92H600M300 34V290" fill="none" stroke="#3b8089" stroke-dasharray="6 6"/>
+<path d="M-130 258l85-166h70l85 166Z" stroke="#517fa5" stroke-width="4" fill="#517fa5" fill-opacity=".17" stroke-linejoin="round"/><path d="M25 258l85-166h70l85 166Z" stroke="#008899" stroke-width="4" fill="#008899" fill-opacity=".17" stroke-linejoin="round"/><path d="M180 258l85-166h70l85 166Z" stroke="#155bee" stroke-width="4" fill="#155bee" fill-opacity=".17" stroke-linejoin="round"/><path d="M335 258l85-166h70l85 166Z" stroke="#008899" stroke-width="4" fill="#008899" fill-opacity=".17" stroke-linejoin="round"/><path d="M490 258l85-166h70l85 166Z" stroke="#517fa5" stroke-width="4" fill="#517fa5" fill-opacity=".17" stroke-linejoin="round"/>
+<path d="M373 52V295" stroke="#152e47" stroke-width="2.8"/>
+<g fill="#185dff" stroke-width="3" stroke="white"><circle cx="373" cy="147" r="8"/><circle cx="373" cy="203" r="8" fill="#008899"/></g>
+</svg>
