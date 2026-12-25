@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile robot localization | Jay Lee</title>
+  <meta name="description" content="I fused motion, GPS and IMU data with an extended Kalman filter, then checked the estimated path against the simulator’s ground truth.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Mobile robot localization | Jay Lee">
+  <meta property="og:description" content="I fused motion, GPS and IMU data with an extended Kalman filter, then checked the estimated path against the simulator’s ground truth.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap head-inner">
+    <a class="brand" href="../index.html#top" aria-label="Yu-Chieh Lee, home"><img src="../assets/mark.svg" alt="" width="39" height="34"><span>Yu-Chieh Lee</span></a>
+    <nav aria-label="Main">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <a class="contact button" href="mailto:jaylee88095598@gmail.com"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M3 6l9 7 9-7"/></svg><span>Get in touch</span></a>
+  </div>
+</header>
+<main id="main">
+  <article class="case">
+    <div class="case-banner">
+      <div class="wrap case-heading">
+        <div><a class="return" href="../index.html#projects"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All projects</a>
+          <div class="eyebrow">Sensor fusion</div>
+          <h1>Mobile robot localization</h1>
+          <p>I fused motion, GPS and IMU data with an extended Kalman filter, then checked the estimated path against the simulator’s ground truth.</p>
+          <div class="case-context">Johns Hopkins University<br>C++ · ROS 2 · MATLAB</div>
+
+        </div>
+        <figure class="case-visual"><img src="../assets/figures/localization.svg" width="600" height="344" alt=""><figcaption>Illustration of noisy measurements and a pose estimate. The numbers below describe one simulation run.</figcaption></figure>
+      </div>
+    </div>
+    <div class="wrap prose">
+      <section><h2>Estimating a six-dimensional pose</h2>
+        <p>For a sensor-based robotics project at Johns Hopkins, I tracked a simulated mobile robot’s position and orientation in ROS 2. I implemented the nonlinear motion and measurement models for an extended Kalman filter in C++.</p>
+      </section>
+      <section><h2>Putting GPS and odometry in the same frame</h2>
+        <p>GPS reports latitude, longitude and altitude. The simulator reports positions in meters in a local Cartesian frame. I collected paired readings and fit a local mapping between the two frames in MATLAB, including a separate altitude offset.</p><p>For prediction, I used forward speed, yaw rate and the time interval to propagate the pose. I computed the Jacobians of the motion model and used them to propagate uncertainty. The measurement update compared predicted GPS and orientation readings with the observations.</p>
+      </section>
+      <section><h2>Checking the estimate against ground truth</h2>
+        <p>I compared each estimated position with the corresponding simulator position. I recovered approximate timestamps from the simulation clock because the estimate messages had zero timestamps. The comparison covered 854 of 874 messages.</p>
+      </section>
+<dl class="results"><div><dt>Simulated time</dt><dd>85.3 s</dd></div><div><dt>Mean 3D error</dt><dd>0.271 m</dd></div><div><dt>Maximum 3D error</dt><dd>1.194 m</dd></div></dl>      <aside class="finding"><h2>Interpreting the numbers</h2><p>These are position errors from one simulation run with approximate time alignment. A more precise evaluation would timestamp the estimates at the source and repeat the comparison across routes.</p></aside>
+
+      <div class="related"><a href="../index.html#projects">All projects</a><a href="fuzzy-height-control.html">Pneumatic height control</a></div>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="wrap footer-inner">
+    <div><h2>Get in touch</h2><a class="address" href="mailto:jaylee88095598@gmail.com">jaylee88095598@gmail.com</a></div>
+    <div class="social"><a href="https://github.com/peanutjelly0110"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .85a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.17c-3.18.7-3.84-1.35-3.84-1.35-.52-1.31-1.27-1.66-1.27-1.66-1.04-.72.08-.71.08-.71 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.52-2.54-.29-5.21-1.27-5.21-5.64 0-1.24.44-2.26 1.17-3.06-.12-.28-.51-1.44.11-3.02 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.24 2.74.12 3.02.73.8 1.17 1.82 1.17 3.06 0 4.38-2.68 5.34-5.23 5.63.42.35.78 1.05.78 2.12v3.16c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .85Z"/></svg>GitHub</a><a href="https://www.linkedin.com/in/yu-chieh-lee0110/"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M4.6 2A2.6 2.6 0 0 0 2 4.6v14.8A2.6 2.6 0 0 0 4.6 22h14.8a2.6 2.6 0 0 0 2.6-2.6V4.6A2.6 2.6 0 0 0 19.4 2ZM6.8 5.1a1.72 1.72 0 1 1-.01 3.44 1.72 1.72 0 0 1 .01-3.44ZM5.3 10h3v9h-3zm4.9 0h2.9v1.24h.04a3.15 3.15 0 0 1 2.87-1.5c3.01 0 3.59 1.89 3.59 4.49V19h-3v-4.24c0-1.01-.01-2.42-1.51-2.42s-1.82 1.11-1.82 2.35V19h-3.07z"/></svg>LinkedIn</a></div>
+  </div>
+  <div class="wrap credit"><span>© 2026 Yu-Chieh (Jay) Lee</span><a href="#top">Back to top</a></div>
+</footer>
+</body>
+</html>

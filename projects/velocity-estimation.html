@@ -1,180 +1,79 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Offline Velocity Estimation | Jay Lee</title>
-
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      margin: 60px auto;
-      max-width: 900px;
-      line-height: 1.7;
-      color: #222;
-    }
-    h1 { font-size: 2.2rem; margin-bottom: 0; }
-    .subtitle { color: #666; margin-top: 6px; margin-bottom: 22px; }
-    h2 { border-bottom: 1px solid #ddd; padding-bottom: 6px; margin-top: 42px; }
-    .tagrow span {
-      display: inline-block;
-      border: 1px solid #e5e5e5;
-      border-radius: 999px;
-      padding: 6px 10px;
-      margin: 6px 8px 0 0;
-      font-size: 0.95rem;
-      color: #333;
-      background: #fafafa;
-    }
-    .card {
-      border: 1px solid #e5e5e5;
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-top: 16px;
-    }
-    a { color: #0056b3; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    ul { margin-top: 8px; }
-    code, pre { background: #fafafa; border: 1px solid #eee; border-radius: 8px; }
-    pre { padding: 12px 14px; overflow-x: auto; }
-    .muted { color: #666; }
-    .back { margin-bottom: 18px; display: inline-block; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encoder velocity estimation | Jay Lee</title>
+  <meta name="description" content="I combined Savitzky–Golay smoothing with a Kalman filter to reduce encoder noise and measured the lag during rapid changes in velocity.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Encoder velocity estimation | Jay Lee">
+  <meta property="og:description" content="I combined Savitzky–Golay smoothing with a Kalman filter to reduce encoder noise and measured the lag during rapid changes in velocity.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
-
-<body>
-
-  <a class="back" href="../index.html">← Back to Home</a>
-
-  <h1>Offline Velocity Estimation Using Savitzky–Golay Smoothing and a Kalman Filter with Acceleration Input</h1>
-  <div class="subtitle">
-    Controls / Signal Processing • Variable Δt Discrete-Time Modeling • Encoder Noise • Offline Evaluation
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap head-inner">
+    <a class="brand" href="../index.html#top" aria-label="Yu-Chieh Lee, home"><img src="../assets/mark.svg" alt="" width="39" height="34"><span>Yu-Chieh Lee</span></a>
+    <nav aria-label="Main">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <a class="contact button" href="mailto:jaylee88095598@gmail.com"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M3 6l9 7 9-7"/></svg><span>Get in touch</span></a>
   </div>
-
-  <div class="tagrow">
-    <span>Digital Control Context</span>
-    <span>Signal Processing</span>
-    <span>Kalman Filtering</span>
-    <span>Variable Δt</span>
-    <span>Noise Modeling</span>
+</header>
+<main id="main">
+  <article class="case">
+    <div class="case-banner">
+      <div class="wrap case-heading">
+        <div><a class="return" href="../index.html#projects"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All projects</a>
+          <div class="eyebrow">State estimation</div>
+          <h1>Encoder velocity estimation</h1>
+          <p>I combined Savitzky–Golay smoothing with a Kalman filter to reduce encoder noise and measured the lag during rapid changes in velocity.</p>
+          <div class="case-context">Johns Hopkins University<br>MATLAB · Kalman filtering · Signal processing</div>
+          <a class="button primary" href="../assets/dvrk_velocity_estimation_report.pdf"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></svg>Read full report (PDF)</a>
+        </div>
+        <figure class="case-visual"><img src="../assets/figures/filter.svg" width="600" height="344" alt=""><figcaption>Illustration of a stepped signal and a smoothed estimate. The recorded data appear below.</figcaption></figure>
+      </div>
+    </div>
+    <div class="wrap prose">
+      <section><h2>What happens between encoder counts?</h2>
+        <p>At low speed, a joint can move without crossing the next encoder count. A finite difference then reports zero velocity for several samples and a spike at the next count. That makes velocity a difficult signal to use for derivative feedback.</p><p>I studied this problem with Peter Kazanzides at Johns Hopkins, motivated by the da Vinci Research Kit (dVRK). I evaluated the estimator offline on recorded one-dimensional motion with reference signals.</p>
+      </section>
+      <section><h2>Why I changed the motion model</h2>
+        <p>My first Kalman filter estimated position, velocity and acceleration. When acceleration changed abruptly, the model lagged. Increasing the acceleration process noise made the filter respond faster but also made the estimates noisier.</p><p>I switched to a two-state model. At each step I used the measured time interval and the smoothed acceleration input to predict position and velocity. The measurement update then corrected both predictions using the measured position and velocity.</p>
+      </section>
+      <div class="math" aria-label="Constant acceleration prediction for one interval"><div>p̂⁻ = p̂ + v̂ Δt + ½ a Δt²</div><div>v̂⁻ = v̂ + a Δt</div></div>
+      <section><h2>How I processed the signals</h2>
+        <p>I applied a five-point quadratic Savitzky–Golay smoother to position, velocity and acceleration. The centered window uses two future samples, which limits this implementation to offline use. I estimated noise statistics from the measurement errors and kept the covariance between position and velocity in the Kalman update.</p>
+      </section>
+      <figure class="plot">
+        <a data-open="Velocity compared with the reference signal." href="../assets/figures/velocity.png" aria-label="Open full-size plot of velocity"><img src="../assets/figures/velocity.png" alt="Raw velocity in red, the Kalman estimate in blue and the reference in dashed black. The blue trace is smooth but lags on startup." width="1120" height="840"></a>
+        <figcaption>The estimate smooths the staircase near zero velocity. At startup, the reference begins to rise before the estimate responds.</figcaption>
+      </figure>
+      <section><h2>Where smoothing helped and where it cost accuracy</h2>
+        <p>Near the reversal at about 1.5 seconds, the measured velocity error spikes sharply. Filtering reduces that peak. Earlier in the same run, around 0.1 seconds, the estimate continues to lag after the raw measurement has caught up. A smoother trace can still have a larger instantaneous error.</p>
+      </section>
+      <figure class="plot">
+        <a data-open="Velocity error before and after filtering." href="../assets/figures/error.png" aria-label="Open full-size plot of error"><img src="../assets/figures/error.png" alt="The filtered velocity error has a smaller peak near 1.5 seconds but larger error during parts of the first acceleration." width="1120" height="840"></a>
+        <figcaption>Velocity error relative to the reference in the same offline run. Both plots come from my February 2026 report.</figcaption>
+      </figure>
+      <aside class="finding"><h2>What remains to test</h2><p>Before using this approach for feedback, I would measure the delay of a causal implementation and validate it across representative dVRK speeds and direction changes. The offline results establish how the filter behaved on this recording.</p></aside>
+      <p><a class="button primary" href="../assets/dvrk_velocity_estimation_report.pdf"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h4"/></svg>Read full report (PDF)</a></p>
+      <div class="related"><a href="../index.html#projects">All projects</a><a href="ur5e-planning.html">UR5e calibration and planning</a></div>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="wrap footer-inner">
+    <div><h2>Get in touch</h2><a class="address" href="mailto:jaylee88095598@gmail.com">jaylee88095598@gmail.com</a></div>
+    <div class="social"><a href="https://github.com/peanutjelly0110"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .85a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.17c-3.18.7-3.84-1.35-3.84-1.35-.52-1.31-1.27-1.66-1.27-1.66-1.04-.72.08-.71.08-.71 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.52-2.54-.29-5.21-1.27-5.21-5.64 0-1.24.44-2.26 1.17-3.06-.12-.28-.51-1.44.11-3.02 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.24 2.74.12 3.02.73.8 1.17 1.82 1.17 3.06 0 4.38-2.68 5.34-5.23 5.63.42.35.78 1.05.78 2.12v3.16c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .85Z"/></svg>GitHub</a><a href="https://www.linkedin.com/in/yu-chieh-lee0110/"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M4.6 2A2.6 2.6 0 0 0 2 4.6v14.8A2.6 2.6 0 0 0 4.6 22h14.8a2.6 2.6 0 0 0 2.6-2.6V4.6A2.6 2.6 0 0 0 19.4 2ZM6.8 5.1a1.72 1.72 0 1 1-.01 3.44 1.72 1.72 0 0 1 .01-3.44ZM5.3 10h3v9h-3zm4.9 0h2.9v1.24h.04a3.15 3.15 0 0 1 2.87-1.5c3.01 0 3.59 1.89 3.59 4.49V19h-3v-4.24c0-1.01-.01-2.42-1.51-2.42s-1.82 1.11-1.82 2.35V19h-3.07z"/></svg>LinkedIn</a></div>
   </div>
-
-  <h2>Overview</h2>
-  <p>
-    This project improves encoder-derived velocity estimates using an offline pipeline that combines
-    Savitzky–Golay (SG) smoothing with a discrete-time Kalman filter (KF).
-    The main challenge is that quantization and differentiation amplify noise, especially at low velocities.
-    The final estimator treats measured acceleration as an external input to a position–velocity KF
-    and evaluates performance against provided reference signals.
-  </p>
-
-  <div class="card">
-    <strong>What I did</strong>
-    <ul>
-      <li>Applied a 5-point quadratic Savitzky–Golay smoother to measured signals to reduce high-frequency noise.</li>
-      <li>Implemented a discrete-time KF with states <em>[position, velocity]</em>, using measured acceleration as an input.</li>
-      <li>Handled non-constant sampling by updating the state transition each step using measured Δt.</li>
-      <li>Estimated empirical noise statistics and used correlated measurement covariance for tuning.</li>
-      <li>Evaluated filtered estimates vs. reference position/velocity and analyzed error behavior.</li>
-    </ul>
-    <p class="muted">
-      Some code/data are not shared publicly due to course/lab constraints, but the full technical report is available below.
-    </p>
-  </div>
-
-  <h2>Problem</h2>
-  <ul>
-    <li><strong>Quantization + differentiation:</strong> encoder position is “stair-stepped,” and taking derivatives amplifies noise at low speed.</li>
-    <li><strong>Variable sampling:</strong> the dataset time column is real time in seconds, but Δt varies slightly from sample to sample.</li>
-    <li><strong>Robustness:</strong> acceleration can change abruptly, which can break constant-acceleration model assumptions.</li>
-  </ul>
-
-  <h2>Dataset & Evaluation Setup</h2>
-  <p>
-    The dataset provides measured signals (mpos, mvel, maccel) and reference signals (rpos, rvel, raccel).
-    Reference signals are used only for offline evaluation, not for filtering.
-    Measurement errors are defined as (measured − reference), and estimation errors use (KF estimate − reference).
-  </p>
-
-  <h2>Method</h2>
-
-  <div class="card">
-    <strong>1) Savitzky–Golay smoothing (5-point quadratic)</strong>
-    <p>
-      A symmetric 5-sample quadratic SG smoother is applied independently to the measured position, velocity, and acceleration.
-      The convolution kernel is:
-    </p>
-    <pre><code>c = (1/35) * [-3, 12, 17, 12, -3]</code></pre>
-    <p class="muted">
-      (Derived from a local least-squares quadratic fit over i ∈ {-2,-1,0,1,2}.)
-    </p>
-  </div>
-
-  <div class="card">
-    <strong>2) Kalman filter with acceleration as external input</strong>
-    <p>
-      State: xₖ = [pₖ, vₖ]ᵀ. The model updates at each step using the measured sampling interval Δtₖ.
-    </p>
-    <pre><code>Fₖ = [[1, Δtₖ],
-      [0, 1 ]]
-
-Gₖ = [[0.5 * Δtₖ^2],
-      [      Δtₖ ]]
-
-xₖ₊₁ = Fₖ xₖ + Gₖ aₖ + wₖ
-zₖ   = [mpos(tₖ), mvel(tₖ)]ᵀ = H xₖ + vₖ,  H = I</code></pre>
-    <p class="muted">
-      Key design choice: measured acceleration aₖ is treated as an input rather than an estimated state, improving robustness to abrupt changes.
-    </p>
-  </div>
-
-  <div class="card">
-    <strong>3) Empirical noise modeling (correlated measurement covariance)</strong>
-    <p>
-      Noise statistics are estimated from measured–reference differences. A 3×3 covariance is computed, and the KF uses
-      the position–velocity block as R. Acceleration variance contributes to process noise through Qₖ = Gₖ σ²ₐ,eff Gₖᵀ.
-    </p>
-    <pre><code>R (position–velocity block) =
-[[   1.8556,   -9.8784],
- [  -9.8784, 1662.6606]]
-
-σ²_a (from empirical covariance) = 987265.9388</code></pre>
-  </div>
-
-  <h2>Results Summary</h2>
-  <ul>
-    <li><strong>Position:</strong> KF estimate is smoother than measurement while remaining aligned with reference.</li>
-    <li><strong>Velocity:</strong> KF substantially reduces noise and staircase artifacts in measured velocity, especially around low-speed and reversals.</li>
-    <li><strong>Errors:</strong> velocity error variance decreases significantly after filtering; remaining lag appears during aggressive transitions (tuning trade-off).</li>
-  </ul>
-
-  <h2>Key Design Insight</h2>
-  <div class="card">
-    <strong>Why “acceleration as input” (not a 3-state constant-accel model)</strong>
-    <p>
-      An initial constant-acceleration state model (p, v, a) performed worse when measured acceleration changed abruptly.
-      Treating acceleration as an external input removed the assumption that acceleration evolves smoothly under a model,
-      improving robustness and velocity estimation performance.
-    </p>
-  </div>
-
-  <h2>Next Steps</h2>
-  <ul>
-    <li>Apply SG only to position, then compute velocity/acceleration analytically from the fitted polynomial for derivative consistency.</li>
-    <li>Improve noise modeling via analytical noise propagation (position → velocity/acceleration) to better explain correlations.</li>
-    <li>Validate on representative dVRK motion ranges and explore regime-dependent tuning.</li>
-  </ul>
-
-  <h2>Links</h2>
-  <ul>
-    <li><a href="../index.html">Portfolio Home</a></li>
-    <li><a href="https://www.linkedin.com/in/yu-chieh-lee0110/">LinkedIn</a></li>
-    <li><a href="mailto:jaylee88095598@gmail.com">Email</a></li>
-    <li><a href="../assets/dvrk_velocity_estimation_report.pdf">Full report (PDF)</a></li>
-    <!-- Add a PDF link here after you upload the report into your repo, e.g.:
-    <li><a href="../assets/dvrk_velocity_estimation_report.pdf">Full report (PDF)</a></li>
-    -->
-  </ul>
-
+  <div class="wrap credit"><span>© 2026 Yu-Chieh (Jay) Lee</span><a href="#top">Back to top</a></div>
+</footer>
+<dialog class="zoomed" id="full-image" aria-label="Full-size plot"><button type="button">Close plot</button><img alt=""></dialog>
+<script src="../assets/zoom.js"></script>
 </body>
 </html>

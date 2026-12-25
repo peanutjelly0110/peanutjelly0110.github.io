@@ -1,154 +1,102 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Brain Hemorrhage Detection | Jay Lee</title>
-
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      margin: 60px auto;
-      max-width: 900px;
-      line-height: 1.7;
-      color: #222;
-    }
-
-    h1 { font-size: 2.2rem; margin-bottom: 0; }
-
-    h2 {
-      border-bottom: 1px solid #ddd;
-      padding-bottom: 6px;
-      margin-top: 40px;
-    }
-
-    .subtitle {
-      color: #666;
-      margin-top: 6px;
-      margin-bottom: 20px;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.85rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-left: 10px;
-      vertical-align: middle;
-      background-color: #fff3cd;
-      color: #856404;
-      border: 1px solid #ffeeba;
-    }
-
-    .card {
-      border: 1px solid #e5e5e5;
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-top: 16px;
-    }
-
-    a { color: #0056b3; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    ul { margin-top: 8px; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brain CT image classification | Jay Lee</title>
+  <meta name="description" content="An OpenCV baseline for detecting possible hemorrhage on head CT slices. Try the interactive example and see how brightness and size filters change the result.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Brain CT image classification | Jay Lee">
+  <meta property="og:description" content="An OpenCV baseline for detecting possible hemorrhage on head CT slices. Try the interactive example and see how brightness and size filters change the result.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
-
-<body>
-
-  <a href="../index.html">← Back to Home</a>
-
-  <h1>
-    Brain CT Hemorrhage Detection
-    <span class="badge">Ongoing</span>
-  </h1>
-
-  <div class="subtitle">
-    Computer Vision • Medical Imaging • Deep Learning
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap head-inner">
+    <a class="brand" href="../index.html#top" aria-label="Yu-Chieh Lee, home"><img src="../assets/mark.svg" alt="" width="39" height="34"><span>Yu-Chieh Lee</span></a>
+    <nav aria-label="Main">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <a class="contact button" href="mailto:jaylee88095598@gmail.com"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M3 6l9 7 9-7"/></svg><span>Get in touch</span></a>
   </div>
-
-  <h2>Overview</h2>
-  <p>
-    This project aims to develop a computer vision pipeline for automated detection 
-    of intracranial hemorrhage from non-contrast head CT scans. Rapid and reliable 
-    identification of hemorrhage is critical for emergency diagnosis and treatment planning.
-  </p>
-
-  <p>
-    The primary objective is binary classification (hemorrhagic vs. normal CT slices),
-    with longer-term goals of supporting localization and clinically meaningful outputs
-    such as anatomical region and estimated bleed volume.
-  </p>
-
-  <h2>Dataset</h2>
-
-  <div class="card">
-    <ul>
-      <li>Kaggle Brain CT Hemorrhage Dataset</li>
-      <li>6,772 CT slices (2,667 hemorrhagic / 4,105 normal)</li>
-      <li>512 × 512 resolution grayscale images</li>
-      <li>Supervised binary classification task</li>
-    </ul>
+</header>
+<main id="main">
+  <article class="case ct-case">
+    <div class="case-banner">
+      <div class="wrap case-heading">
+        <div><a class="return" href="../index.html#projects"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All projects</a>
+          <div class="eyebrow">Computer vision</div>
+          <h1>Brain CT image classification</h1>
+          <p>I built an OpenCV pipeline that flags head CT slices for possible hemorrhage. A color overlay shows exactly which regions contributed to each decision.</p>
+          <div class="case-context">Johns Hopkins University · Team project<br>Python · OpenCV · NumPy · scikit-learn</div>
+        </div>
+        <figure class="case-visual ct-figure" id="ct-experiment" hidden>
+          <div class="ct-widget">
+            <div class="ct-preview">
+              <div class="ct-line"><span>Synthetic slice</span><span>256 × 256</span></div>
+              <canvas width="256" height="256" id="ct-canvas" role="img" aria-label="Illustration of bright regions in a synthetic cross section"></canvas>
+              <div class="ct-line ct-report" role="status" aria-atomic="true">
+                <span id="ct-area"></span><strong id="ct-result"></strong>
+              </div>
+            </div>
+            <div class="ct-controls">
+              <div class="ct-steps" role="group" aria-label="Processing stage">
+                <button type="button" aria-pressed="false">Input</button>
+                <button type="button" aria-pressed="false">Threshold</button>
+                <button type="button" aria-pressed="false">Filtered</button>
+                <button type="button" aria-pressed="true">Overlay</button>
+              </div>
+              <div class="ct-line ct-setting">
+                <label for="ct-cutoff">Brightness cutoff <output id="ct-value" for="ct-cutoff">100</output></label>
+                <button type="button" id="ct-reset">Reset</button>
+              </div>
+              <input type="range" id="ct-cutoff" min="80" max="150" value="100" step="1" aria-describedby="ct-help">
+            </div>
+          </div>
+          <figcaption id="ct-help">Raise the brightness cutoff from 100 to 125 to see the highlighted area fall below the 200-pixel decision threshold.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="wrap prose">
+      <section>
+        <h2>Why brightness alone fell short</h2>
+        <p>A simple threshold picked up the bright rim of the skull along with smaller regions inside it. I wanted to see which pixels drove each prediction, so I built a rule-based baseline that lets me inspect the mask after each step.</p>
+      </section>
+      <section>
+        <h2>From pixels to a decision</h2>
+        <ol class="ct-method">
+          <li><h3>Isolate the head</h3><p>I smoothed each grayscale slice with a 5 × 5 Gaussian filter, kept pixels above 30 and selected the largest connected region. I then applied that mask to the original image.</p></li>
+          <li><h3>Filter bright regions</h3><p>Inside the mask, I selected pixels brighter than 100 on a 0–255 scale. A 5 × 5 morphological opening removed small specks. Closing filled narrow gaps.</p></li>
+          <li><h3>Count the remaining pixels</h3><p>I kept connected regions larger than 50 pixels and smaller than 5,000. If their combined area exceeded 200 pixels, the rule flagged the slice. The overlay highlights those regions.</p></li>
+        </ol>
+      </section>
+      <section>
+        <h2>What the evaluation showed</h2>
+        <p>Our team compared my rule-based method with a support vector machine using 19 image features and a ResNet-18 classifier. My teammates developed those two models. I designed and evaluated the baseline and wrote the report’s conclusion.</p>
+        <figure class="ct-data">
+          <figcaption>Full dataset <strong>6,772 slices</strong></figcaption>
+          <div class="ct-bar" aria-hidden="true"><span></span><span></span></div>
+          <div class="ct-key"><span>Hemorrhage <strong>2,667</strong></span><span>Normal <strong>4,105</strong></span></div>
+        </figure>
+        <aside class="finding"><h2>79% recall on positive slices</h2>
+          <p>Our report gives the baseline a recall of 79%, meaning it flagged about four in five slices labeled for hemorrhage. My evaluation script selects 200 positive slices. Measuring false alarms would also require normal slices.</p>
+        </aside>
+      </section>
+      <div class="related"><a href="../index.html#projects">All projects</a><a href="teleop-eye-robot.html">Eye robot teleoperation</a></div>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="wrap footer-inner">
+    <div><h2>Get in touch</h2><a class="address" href="mailto:jaylee88095598@gmail.com">jaylee88095598@gmail.com</a></div>
+    <div class="social"><a href="https://github.com/peanutjelly0110"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .85a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.17c-3.18.7-3.84-1.35-3.84-1.35-.52-1.31-1.27-1.66-1.27-1.66-1.04-.72.08-.71.08-.71 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.52-2.54-.29-5.21-1.27-5.21-5.64 0-1.24.44-2.26 1.17-3.06-.12-.28-.51-1.44.11-3.02 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.24 2.74.12 3.02.73.8 1.17 1.82 1.17 3.06 0 4.38-2.68 5.34-5.23 5.63.42.35.78 1.05.78 2.12v3.16c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .85Z"/></svg>GitHub</a><a href="https://www.linkedin.com/in/yu-chieh-lee0110/"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M4.6 2A2.6 2.6 0 0 0 2 4.6v14.8A2.6 2.6 0 0 0 4.6 22h14.8a2.6 2.6 0 0 0 2.6-2.6V4.6A2.6 2.6 0 0 0 19.4 2ZM6.8 5.1a1.72 1.72 0 1 1-.01 3.44 1.72 1.72 0 0 1 .01-3.44ZM5.3 10h3v9h-3zm4.9 0h2.9v1.24h.04a3.15 3.15 0 0 1 2.87-1.5c3.01 0 3.59 1.89 3.59 4.49V19h-3v-4.24c0-1.01-.01-2.42-1.51-2.42s-1.82 1.11-1.82 2.35V19h-3.07z"/></svg>LinkedIn</a></div>
   </div>
-
-  <h2>Candidate Approaches</h2>
-
-  <p>
-    We are currently evaluating several candidate model families.
-    The final architecture will be selected based on validation performance,
-    robustness, and computational constraints.
-  </p>
-
-  <div class="card">
-    <strong>Baseline CNN</strong>
-    <ul>
-      <li>Compact convolutional network trained from scratch.</li>
-      <li>Establish preprocessing, augmentation, and evaluation protocol.</li>
-      <li>Provide a performance reference point for deeper models.</li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <strong>Transfer Learning (e.g., ResNet / DenseNet)</strong>
-    <ul>
-      <li>Evaluate pretrained backbones adapted to CT slice classification.</li>
-      <li>Compare performance vs. model complexity and training stability.</li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <strong>Future Extensions</strong>
-    <ul>
-      <li>Localization via saliency maps or Grad-CAM.</li>
-      <li>Segmentation-based methods for anatomical region identification.</li>
-      <li>Estimation of hemorrhage volume for clinical relevance.</li>
-    </ul>
-  </div>
-
-  <h2>Current Status</h2>
-
-  <ul>
-    <li>Literature review and dataset exploration completed.</li>
-    <li>Data preprocessing and train/validation/test split under development.</li>
-    <li>Baseline experiments beginning; model selection is ongoing.</li>
-  </ul>
-
-  <h2>Tools & Resources</h2>
-
-  <ul>
-    <li>Python</li>
-    <li>PyTorch / TensorFlow (architecture selection in progress)</li>
-    <li>Google Colab (GPU acceleration)</li>
-  </ul>
-
-  <h2>Project Motivation</h2>
-
-  <p>
-    While acute hemorrhages are often visually apparent, subacute and subtle cases
-    can be difficult to detect due to low contrast between isodense blood and
-    surrounding brain tissue. This project explores how deep learning methods
-    can assist clinicians by standardizing detection and reducing diagnostic delay.
-  </p>
-
+  <div class="wrap credit"><span>© 2026 Yu-Chieh (Jay) Lee</span><a href="#top">Back to top</a></div>
+</footer>
+<script src="../assets/ct.js"></script>
 </body>
 </html>

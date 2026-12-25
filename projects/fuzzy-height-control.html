@@ -1,133 +1,62 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Fuzzy-Controlled Pneumatic Height Regulation | Jay Lee</title>
-
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      margin: 60px auto;
-      max-width: 900px;
-      line-height: 1.7;
-      color: #222;
-    }
-
-    h1 { font-size: 2.2rem; margin-bottom: 0; }
-    .subtitle { color: #666; margin-top: 6px; margin-bottom: 22px; }
-    h2 { border-bottom: 1px solid #ddd; padding-bottom: 6px; margin-top: 42px; }
-
-    .card {
-      border: 1px solid #e5e5e5;
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-top: 16px;
-    }
-
-    .back { margin-bottom: 18px; display: inline-block; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pneumatic height control | Jay Lee</title>
+  <meta name="description" content="For an agricultural row cleaner, I designed fuzzy rules that turn height error and its rate of change into pneumatic pressure adjustments.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Pneumatic height control | Jay Lee">
+  <meta property="og:description" content="For an agricultural row cleaner, I designed fuzzy rules that turn height error and its rate of change into pneumatic pressure adjustments.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap head-inner">
+    <a class="brand" href="../index.html#top" aria-label="Yu-Chieh Lee, home"><img src="../assets/mark.svg" alt="" width="39" height="34"><span>Yu-Chieh Lee</span></a>
+    <nav aria-label="Main">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <a class="contact button" href="mailto:jaylee88095598@gmail.com"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M3 6l9 7 9-7"/></svg><span>Get in touch</span></a>
+  </div>
+</header>
+<main id="main">
+  <article class="case">
+    <div class="case-banner">
+      <div class="wrap case-heading">
+        <div><a class="return" href="../index.html#projects"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All projects</a>
+          <div class="eyebrow">Nonlinear control</div>
+          <h1>Pneumatic height control</h1>
+          <p>For an agricultural row cleaner, I designed fuzzy rules that turn height error and its rate of change into pneumatic pressure adjustments.</p>
+          <div class="case-context">University of Illinois Urbana-Champaign<br>Fuzzy logic · Pneumatics · Senior design</div>
 
-<body>
+        </div>
+        <figure class="case-visual"><img src="../assets/figures/pneumatic.svg" width="600" height="344" alt=""><figcaption>Illustrative membership functions. The curves do not reproduce the project’s tuning.</figcaption></figure>
+      </div>
+    </div>
+    <div class="wrap prose">
+      <section><h2>Keeping a row cleaner at the right height</h2>
+        <p>Our UIUC capstone team worked on a pneumatically actuated row cleaner for agriculture. Changes in travel speed and ground contact altered the system’s response. A fixed pressure adjustment could have different effects under different conditions.</p>
+      </section>
+      <section><h2>Choosing pressure corrections</h2>
+        <p>I designed membership functions and the fuzzy rule base using height error and its rate of change. Together, those inputs distinguish a mechanism moving toward the target from one drifting away, even when the instantaneous error is identical.</p><p>I tuned the controller by comparing responses across simulated operating conditions. The design challenge was to correct large deviations while avoiding an excessive response near the target.</p>
+      </section>
+      <aside class="finding"><h2>Project scope</h2><p>The industry-sponsored project is covered by a nondisclosure agreement. This overview describes the control approach without sharing the sponsor’s design, implementation parameters or test data.</p></aside>
 
-<a class="back" href="../index.html">← Back to Home</a>
-
-<h1>Fuzzy-Controlled Pneumatic Height Regulation System</h1>
-
-<div class="subtitle">
-Nonlinear Control • Fuzzy Logic • Pneumatic Actuation • Embedded Implementation
-</div>
-
-<h2>Project Context (NDA)</h2>
-
-<p>
-As part of an industry-sponsored design project (details protected under NDA),
-I contributed to the development of a control system responsible for regulating
-the height of an agricultural row-cleaning mechanism.
-</p>
-
-<p>
-The system adjusted pneumatic air pressure in real time to maintain
-a desired operating height under varying terrain and field conditions.
-</p>
-
-<h2>Technical Challenge</h2>
-
-<p>
-The mechanical system exhibited nonlinear behavior due to:
-</p>
-
-<ul>
-  <li>Pneumatic actuator dynamics</li>
-  <li>Variable ground interaction forces</li>
-  <li>Changing operating speeds</li>
-  <li>Uncertain environmental disturbances</li>
-</ul>
-
-<p>
-A traditional linear PID controller struggled to handle these nonlinearities
-robustly across all operating regimes.
-</p>
-
-<h2>Control Strategy</h2>
-
-<div class="card">
-<strong>Fuzzy Logic Controller</strong>
-
-<p>
-We implemented a rule-based fuzzy controller that mapped height error
-and error rate to air-pressure adjustments.
-</p>
-
-<ul>
-  <li>Defined linguistic variables (e.g., Negative Large, Zero, Positive Small)</li>
-  <li>Designed membership functions</li>
-  <li>Constructed inference rules based on system behavior</li>
-  <li>Tuned rule weights for stability and responsiveness</li>
-</ul>
-
-</div>
-
-<h2>Why Fuzzy Control?</h2>
-
-<p>
-Fuzzy logic was selected because it:
-</p>
-
-<ul>
-  <li>Handles nonlinear dynamics without requiring an exact mathematical model</li>
-  <li>Incorporates engineering intuition into rule design</li>
-  <li>Provides smoother transitions across operating regions</li>
-  <li>Improves robustness under uncertain disturbances</li>
-</ul>
-
-<h2>My Contributions</h2>
-
-<ul>
-  <li>Developed the fuzzy rule base and membership functions</li>
-  <li>Analyzed system response and iteratively tuned controller behavior</li>
-  <li>Evaluated control performance under varying simulated conditions</li>
-  <li>Compared fuzzy control behavior against conventional approaches</li>
-</ul>
-
-<h2>What I Learned</h2>
-
-<ul>
-  <li>How to design controllers for nonlinear pneumatic systems</li>
-  <li>The strengths and limitations of fuzzy control vs. classical PID</li>
-  <li>How to translate qualitative engineering intuition into structured control rules</li>
-  <li>How real-world disturbances affect actuator-based control systems</li>
-</ul>
-
-<h2>Key Takeaway</h2>
-
-<p>
-This project strengthened my understanding of nonlinear control design,
-especially when exact system models are difficult to obtain.
-It also demonstrated the value of combining theoretical control knowledge
-with practical system behavior analysis.
-</p>
-
+      <div class="related"><a href="../index.html#projects">All projects</a><a href="teleop-eye-robot.html">Eye robot teleoperation</a></div>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="wrap footer-inner">
+    <div><h2>Get in touch</h2><a class="address" href="mailto:jaylee88095598@gmail.com">jaylee88095598@gmail.com</a></div>
+    <div class="social"><a href="https://github.com/peanutjelly0110"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .85a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.17c-3.18.7-3.84-1.35-3.84-1.35-.52-1.31-1.27-1.66-1.27-1.66-1.04-.72.08-.71.08-.71 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.52-2.54-.29-5.21-1.27-5.21-5.64 0-1.24.44-2.26 1.17-3.06-.12-.28-.51-1.44.11-3.02 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.24 2.74.12 3.02.73.8 1.17 1.82 1.17 3.06 0 4.38-2.68 5.34-5.23 5.63.42.35.78 1.05.78 2.12v3.16c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .85Z"/></svg>GitHub</a><a href="https://www.linkedin.com/in/yu-chieh-lee0110/"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M4.6 2A2.6 2.6 0 0 0 2 4.6v14.8A2.6 2.6 0 0 0 4.6 22h14.8a2.6 2.6 0 0 0 2.6-2.6V4.6A2.6 2.6 0 0 0 19.4 2ZM6.8 5.1a1.72 1.72 0 1 1-.01 3.44 1.72 1.72 0 0 1 .01-3.44ZM5.3 10h3v9h-3zm4.9 0h2.9v1.24h.04a3.15 3.15 0 0 1 2.87-1.5c3.01 0 3.59 1.89 3.59 4.49V19h-3v-4.24c0-1.01-.01-2.42-1.51-2.42s-1.82 1.11-1.82 2.35V19h-3.07z"/></svg>LinkedIn</a></div>
+  </div>
+  <div class="wrap credit"><span>© 2026 Yu-Chieh (Jay) Lee</span><a href="#top">Back to top</a></div>
+</footer>
 </body>
 </html>

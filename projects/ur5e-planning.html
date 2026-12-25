@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UR5e calibration and planning | Jay Lee</title>
+  <meta name="description" content="I estimated the camera-to-gripper transform from ten pose pairs and implemented a bidirectional motion planner for a six-joint arm.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="UR5e calibration and planning | Jay Lee">
+  <meta property="og:description" content="I estimated the camera-to-gripper transform from ten pose pairs and implemented a bidirectional motion planner for a six-joint arm.">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap head-inner">
+    <a class="brand" href="../index.html#top" aria-label="Yu-Chieh Lee, home"><img src="../assets/mark.svg" alt="" width="39" height="34"><span>Yu-Chieh Lee</span></a>
+    <nav aria-label="Main">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#about">About</a>
+    </nav>
+    <a class="contact button" href="mailto:jaylee88095598@gmail.com"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="M3 6l9 7 9-7"/></svg><span>Get in touch</span></a>
+  </div>
+</header>
+<main id="main">
+  <article class="case">
+    <div class="case-banner">
+      <div class="wrap case-heading">
+        <div><a class="return" href="../index.html#projects"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All projects</a>
+          <div class="eyebrow">Motion planning</div>
+          <h1>UR5e calibration and planning</h1>
+          <p>I estimated the camera-to-gripper transform from ten pose pairs and implemented a bidirectional motion planner for a six-joint arm.</p>
+          <div class="case-context">Johns Hopkins University<br>C++ · ROS 2 · MATLAB</div>
+
+        </div>
+        <figure class="case-visual"><img src="../assets/figures/trees.svg" width="600" height="344" alt=""><figcaption>Conceptual view of a bidirectional search. The implementation searches six joint angles.</figcaption></figure>
+      </div>
+    </div>
+    <div class="wrap prose">
+      <section><h2>Finding the camera transform</h2>
+        <p>In a hand–eye calibration exercise, I collected ten paired observations of the gripper and a calibration target. I converted the observations into relative motions and solved for the fixed transform that related the two frames.</p>
+      </section>
+      <div class="math">A<sub>i</sub> X = X B<sub>i</sub></div>
+      <section><h2>Getting the frame conventions right</h2>
+        <p>I solved for rotation first and then estimated translation by least squares. The order of the quaternion elements mattered. My recorded poses stored the scalar component last, while the MATLAB conversion function expected it first.</p><p>I kept the transform direction explicit when I formed the motion pairs. Inverting just one side changes the calibration problem, even if each individual pose still looks plausible.</p>
+      </section>
+      <section><h2>Planning a collision-free path</h2>
+        <p>In a separate UR5e exercise, I implemented a bidirectional Expansive Space Tree (EST) planner. One tree grew from the start configuration and the other from the goal. A weighted sampler selected nodes to expand, and I sampled neighboring configurations within the joint limits.</p><p>I tested the interpolated motion between nodes for collisions. When the two trees could connect, I followed the parent links back to both roots to recover the path.</p>
+      </section>
+      <aside class="finding"><h2>Why the sampling radius mattered</h2><p>A small neighborhood led the trees to advance in short steps. Increasing the joint sampling range from ±0.2 to ±0.5 radians helped the search cover more space in my tests. Larger steps still needed collision checks along the entire connection.</p></aside>
+
+      <div class="related"><a href="../index.html#projects">All projects</a><a href="mechatronics-robot.html">Autonomous ball-sorting robot</a></div>
+    </div>
+  </article>
+</main>
+<footer>
+  <div class="wrap footer-inner">
+    <div><h2>Get in touch</h2><a class="address" href="mailto:jaylee88095598@gmail.com">jaylee88095598@gmail.com</a></div>
+    <div class="social"><a href="https://github.com/peanutjelly0110"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .85a11.4 11.4 0 0 0-3.6 22.2c.57.1.78-.25.78-.55v-2.17c-3.18.7-3.84-1.35-3.84-1.35-.52-1.31-1.27-1.66-1.27-1.66-1.04-.72.08-.71.08-.71 1.15.08 1.76 1.18 1.76 1.18 1.02 1.74 2.67 1.24 3.32.95.1-.74.4-1.24.73-1.52-2.54-.29-5.21-1.27-5.21-5.64 0-1.24.44-2.26 1.17-3.06-.12-.28-.51-1.44.11-3.02 0 0 .96-.31 3.15 1.16a10.9 10.9 0 0 1 5.73 0c2.18-1.47 3.14-1.16 3.14-1.16.63 1.58.24 2.74.12 3.02.73.8 1.17 1.82 1.17 3.06 0 4.38-2.68 5.34-5.23 5.63.42.35.78 1.05.78 2.12v3.16c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .85Z"/></svg>GitHub</a><a href="https://www.linkedin.com/in/yu-chieh-lee0110/"><svg aria-hidden="true" class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M4.6 2A2.6 2.6 0 0 0 2 4.6v14.8A2.6 2.6 0 0 0 4.6 22h14.8a2.6 2.6 0 0 0 2.6-2.6V4.6A2.6 2.6 0 0 0 19.4 2ZM6.8 5.1a1.72 1.72 0 1 1-.01 3.44 1.72 1.72 0 0 1 .01-3.44ZM5.3 10h3v9h-3zm4.9 0h2.9v1.24h.04a3.15 3.15 0 0 1 2.87-1.5c3.01 0 3.59 1.89 3.59 4.49V19h-3v-4.24c0-1.01-.01-2.42-1.51-2.42s-1.82 1.11-1.82 2.35V19h-3.07z"/></svg>LinkedIn</a></div>
+  </div>
+  <div class="wrap credit"><span>© 2026 Yu-Chieh (Jay) Lee</span><a href="#top">Back to top</a></div>
+</footer>
+</body>
+</html>
